@@ -379,13 +379,11 @@
         if (!container) return;
         container.innerHTML = '';
 
-        // Сетка осколков — гарантирует покрытие всего экрана без сильного наслоения
         var cols = 8;
         var rows = 9;
         var cellW = 100 / cols;
         var cellH = 100 / rows;
 
-        // Набор форм осколков (как у разбитого стекла)
         var shapes = [
             'polygon(0% 0%, 100% 15%, 85% 100%, 10% 90%)',
             'polygon(15% 0%, 100% 25%, 75% 100%, 0% 70%)',
@@ -399,15 +397,12 @@
                 var frag = document.createElement('div');
                 frag.className = 'bg-fragment';
 
-                // Центр ячейки + лёгкий сдвиг
                 var cx = (c + 0.5) * cellW + (Math.random() - 0.5) * cellW * 0.35;
                 var cy = (r + 0.5) * cellH + (Math.random() - 0.5) * cellH * 0.35;
 
-                // Размер чуть больше ячейки — мозаика с минимальным перекрытием
                 var w = cellW * (1.2 + Math.random() * 0.3);
                 var h = cellH * (1.2 + Math.random() * 0.3);
 
-                // Умеренный поворот
                 var rotate = (Math.random() - 0.5) * 28;
                 var skewX  = (Math.random() - 0.5) * 10;
 
@@ -425,7 +420,6 @@
                 img.src = 'eyes-bg.jpg';
                 img.className = 'bg-eye-img';
                 img.alt = '';
-                // Каждый осколок кадрирует СВОЙ кусок изображения
                 img.style.objectPosition =
                     (Math.random() * 100).toFixed(1) + '% ' +
                     (Math.random() * 100).toFixed(1) + '%';
