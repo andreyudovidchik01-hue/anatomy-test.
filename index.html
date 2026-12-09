@@ -21,7 +21,7 @@
 
         body {
             margin: 0; padding: 0; font-family: 'Playfair Display', Georgia, serif; color: var(--ink);
-            background-color: #dcd1ba;
+            background-color: #dcd1ba; 
             min-height: 100vh; min-height: 100dvh;
             padding: 30px 15px;
             overflow-x: hidden;
@@ -29,24 +29,21 @@
         }
 
         /* ==========================================
-           ЭФФЕКТ РАЗБИТОГО ЗЕРКАЛА (МНОЖЕСТВО ГЛАЗ)
+           ЭФФЕКТ РАЗБИТОГО ЗЕРКАЛА (ОСКОЛКИ)
            ========================================== */
         .bg-eyes-container {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            z-index: 0;
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 0; 
             pointer-events: none;
             overflow: hidden;
         }
-
+        
         .bg-fragment {
             position: absolute;
             transform-origin: center;
-            mix-blend-mode: multiply;
-            filter: contrast(1.5) saturate(1.5);
+            mix-blend-mode: multiply; /* Убирает белый фон, оставляя красные элементы */
+            opacity: 0.25; /* Прозрачность, чтобы не мешать чтению */
+            filter: contrast(1.5) saturate(1.5); 
         }
 
         .bg-eye-img {
@@ -67,26 +64,19 @@
         .parchment {
             background: var(--paper-bg); max-width: 900px; width: 100%; margin: 0 auto;
             padding: 35px 40px; border-radius: 4px;
-            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6); 
             border: 1px solid #b8a479;
-            position: relative;
+            position: relative; 
             z-index: 10;
         }
 
         h1 { font-size: 30px; text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 18px; font-family: 'Caveat', cursive; margin-top: 0; }
         p.subtitle { text-align: center; font-family: 'Caveat', cursive; font-size: 22px; margin-top: -12px; margin-bottom: 25px; color: var(--ink-light); }
 
-        .img-wrapper {
-            text-align: center;
-            margin-bottom: 20px;
-        }
+        .img-wrapper { text-align: center; margin-bottom: 20px; }
         .img-wrapper img {
-            max-width: 160px;
-            border-radius: 8px;
-            border: 3px solid var(--ink-light);
-            box-shadow: 4px 4px 0 rgba(0,0,0,0.15);
-            opacity: 0.95;
-            transition: transform 0.3s ease;
+            max-width: 160px; border-radius: 8px; border: 3px solid var(--ink-light);
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.15); opacity: 0.95; transition: transform 0.3s ease;
         }
         .img-wrapper img:hover { transform: scale(1.05) rotate(-2deg); }
 
@@ -304,11 +294,11 @@
     <div class="parchment">
         <div class="content">
             <div id="login-screen">
-
+                
                 <div class="img-wrapper">
                     <img src="heart-anatomy.jpg" alt="Анатомическое сердце" onerror="this.style.display='none'">
                 </div>
-
+                
                 <h1>Анатомия и физиология</h1>
                 <p class="subtitle">Обязательная контрольная работа</p>
                 <div class="divider"></div>
@@ -356,11 +346,11 @@
                 <div class="success-icon">✓</div>
                 <h1>Работа завершена!</h1>
                 <p>Ваши ответы отправлены преподавателю.</p>
-
+                
                 <div class="img-wrapper" style="margin: 25px 0;">
                     <img src="heart-eye.jpg" alt="Сердце с глазом" onerror="this.style.display='none'">
                 </div>
-
+                
                 <div class="final-score" id="final-score-text"></div>
                 <p style="font-family: 'Caveat', cursive; font-size: 19px;">Вы можете закрыть эту страницу.</p>
             </div>
@@ -372,70 +362,60 @@
     'use strict';
 
     // ==========================================
-    // ЭФФЕКТ РАЗБИТОГО ЗЕРКАЛА (МНОЖЕСТВО ГЛАЗ)
+    // ВАША ССЫЛКА НА CLOUDFLARE WORKER (ТОКЕН ЗАЩИЩЕН)
+    // ==========================================
+    var WORKER_URL = 'https://telegram-proxy.andreyudovidchik01.workers.dev'; 
+
+    // ==========================================
+    // ГЕНЕРАЦИЯ ЭФФЕКТА РАЗБИТОГО ЗЕРКАЛА
     // ==========================================
     function generateEyesBackground() {
         var container = document.getElementById('eyes-bg-container');
         if (!container) return;
+        
         container.innerHTML = '';
-
-        var cols = 8;
-        var rows = 9;
-        var cellW = 100 / cols;
-        var cellH = 100 / rows;
-
-        var shapes = [
-            'polygon(0% 0%, 100% 15%, 85% 100%, 10% 90%)',
-            'polygon(15% 0%, 100% 25%, 75% 100%, 0% 70%)',
-            'polygon(0% 15%, 85% 0%, 100% 85%, 25% 100%)',
-            'polygon(10% 5%, 90% 0%, 100% 90%, 0% 95%)',
-            'polygon(5% 10%, 95% 5%, 90% 95%, 10% 90%)'
-        ];
-
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                var frag = document.createElement('div');
-                frag.className = 'bg-fragment';
-
-                var cx = (c + 0.5) * cellW + (Math.random() - 0.5) * cellW * 0.35;
-                var cy = (r + 0.5) * cellH + (Math.random() - 0.5) * cellH * 0.35;
-
-                var w = cellW * (1.2 + Math.random() * 0.3);
-                var h = cellH * (1.2 + Math.random() * 0.3);
-
-                var rotate = (Math.random() - 0.5) * 28;
-                var skewX  = (Math.random() - 0.5) * 10;
-
-                frag.style.left = cx + '%';
-                frag.style.top = cy + '%';
-                frag.style.width = w + '%';
-                frag.style.height = h + '%';
-                frag.style.transform =
-                    'translate(-50%, -50%) rotate(' + rotate.toFixed(1) + 'deg) skewX(' + skewX.toFixed(1) + 'deg)';
-
-                frag.style.clipPath = shapes[Math.floor(Math.random() * shapes.length)];
-                frag.style.opacity = (0.18 + Math.random() * 0.15).toFixed(2);
-
-                var img = document.createElement('img');
-                img.src = 'eyes-bg.jpg';
-                img.className = 'bg-eye-img';
-                img.alt = '';
-                img.style.objectPosition =
-                    (Math.random() * 100).toFixed(1) + '% ' +
-                    (Math.random() * 100).toFixed(1) + '%';
-                img.onerror = function() { this.style.display = 'none'; };
-                frag.appendChild(img);
-
-                container.appendChild(frag);
+        var numFragments = 35; 
+        
+        for (var i = 0; i < numFragments; i++) {
+            var frag = document.createElement('div');
+            frag.className = 'bg-fragment';
+            
+            var left = Math.random() * 100;
+            var top = Math.random() * 100;
+            var width = 30 + Math.random() * 50;
+            var height = 30 + Math.random() * 50;
+            var rotate = Math.random() * 140 - 70;
+            var skewX = Math.random() * 40 - 20;
+            var scale = 0.8 + Math.random() * 0.6;
+            
+            frag.style.left = left + '%';
+            frag.style.top = top + '%';
+            frag.style.width = width + '%';
+            frag.style.height = height + '%';
+            frag.style.transform = 'translate(-50%, -50%) rotate(' + rotate + 'deg) skewX(' + skewX + 'deg) scale(' + scale + ')';
+            
+            var shapeType = Math.floor(Math.random() * 4);
+            if (shapeType === 0) {
+                frag.style.clipPath = 'polygon(0% 0%, 100% 20%, 80% 100%, 10% 90%)';
+            } else if (shapeType === 1) {
+                frag.style.clipPath = 'polygon(20% 0%, 100% 30%, 70% 100%, 0% 70%)';
+            } else if (shapeType === 2) {
+                frag.style.clipPath = 'polygon(0% 20%, 80% 0%, 100% 80%, 30% 100%)';
+            } else {
+                frag.style.clipPath = 'polygon(10% 10%, 90% 0%, 100% 90%, 0% 100%)';
             }
+            
+            var img = document.createElement('img');
+            img.src = 'eyes-bg.jpg';
+            img.className = 'bg-eye-img';
+            img.alt = '';
+            img.onerror = function() { this.style.display = 'none'; };
+            
+            frag.appendChild(img);
+            container.appendChild(frag);
         }
     }
     generateEyesBackground();
-
-    // ==========================================
-    // ⚠️ ВАША ССЫЛКА НА CLOUDFLARE WORKER
-    // ==========================================
-    var WORKER_URL = 'https://telegram-proxy.andreyudovdichk01.workers.dev'; 
 
     if (window.location.protocol === 'file:') {
         var fw = document.getElementById('file-warning');
@@ -610,7 +590,7 @@
         var m = pad2(Math.floor(timeLeft / 60));
         var s = pad2(timeLeft % 60);
         timerDisplay.textContent = m + ':' + s;
-
+        
         if (timeLeft <= 120) {
             timerContainer.classList.add('timer-warning');
             heartIcon.style.animationDuration = '0.4s';
